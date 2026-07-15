@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotation Radar — Sector &amp; Stock RRG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-base:#0B0F17;
+    --bg-panel:#121826;
+    --bg-panel-2:#182033;
+    --bg-raised:#1D2740;
+    --border:#232C42;
+    --border-soft:#1B2338;
+    --text-1:#E7ECF7;
+    --text-2:#97A3BE;
+    --text-3:#5D6785;
+    --leading:#35D08A;
+    --leading-dim:rgba(53,208,138,0.10);
+    --weakening:#F0B94E;
+    --weakening-dim:rgba(240,185,78,0.10);
+    --lagging:#F0685C;
+    --lagging-dim:rgba(240,104,92,0.10);
+    --improving:#4FA6F0;
+    --improving-dim:rgba(79,166,240,0.10);
+    --accent:#8C87F5;
+    --accent-dim:rgba(140,135,245,0.14);
+    --gold:#F5CB5C;
+    --danger:#F0685C;
+    --font-display:'Space Grotesk',system-ui,sans-serif;
+    --font-body:'Inter',system-ui,sans-serif;
+    --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 700px at 15% -10%, #151D30 0%, var(--bg-base) 55%);
+    color:var(--text-1);
+    font-family:var(--font-body);
+    font-size:14px;
+    line-height:1.5;
+    min-height:100vh;
+  }
+  a{color:var(--accent);}
+  ::selection{background:var(--accent-dim);}
+  #app{max-width:1400px;margin:0 auto;padding:22px 22px 60px;}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:20px;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-mark{
+    width:38px;height:38px;border-radius:50%;
+    border:1.5px solid var(--border);
+    background:conic-gradient(from 200deg, var(--improving-dim), var(--leading-dim) 25%, var(--weakening-dim) 50%, var(--lagging-dim) 75%, var(--improving-dim));
+    position:relative;flex:none;
+  }
+  .brand-mark::before{content:'';position:absolute;inset:11px;border-radius:50%;background:var(--bg-base);border:1px solid var(--border);}
+  .brand-mark::after{content:'';position:absolute;left:50%;top:50%;width:1px;height:14px;background:var(--gold);transform-origin:bottom center;transform:translate(-50%,-100%) rotate(35deg);border-radius:2px;}
+  h1{font-family:var(--font-display);font-weight:700;font-size:22px;letter-spacing:0.2px;margin:0;}
+  .tagline{color:var(--text-2);font-size:12.5px;margin-top:2px;max-width:60ch;}
+  .header-meta{text-align:right;color:var(--text-3);font-size:11.5px;font-family:var(--font-mono);}
+  .header-meta div{margin-bottom:2px;}
+
+  /* ---------- controls ---------- */
+  .controls{
+    background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius);
+    padding:14px 16px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end;margin-bottom:14px;
+  }
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0;}
+  .field label{font-size:11px;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-3);font-weight:600;}
+  select,input[type=text]{
+    background:var(--bg-panel-2);border:1px solid var(--border);color:var(--text-1);
+    border-radius:7px;padding:7px 10px;font-family:var(--font-body);font-size:13px;min-width:0;
+  }
+  select:focus-visible,input:focus-visible,button:focus-visible,.tab:focus-visible,th[data-sort]:focus-visible{
+    outline:2px solid var(--accent);outline-offset:2px;
+  }
+  input[type=text]{font-family:var(--font-mono);min-width:220px;}
+  .ticker-field input[type=text]{min-width:280px;}
+  .period-tabs{display:flex;gap:4px;background:var(--bg-panel-2);border:1px solid var(--border);border-radius:8px;padding:3px;}
+  .tab{
+    border:none;background:transparent;color:var(--text-2);font-family:var(--font-mono);font-size:12.5px;
+    padding:6px 11px;border-radius:6px;cursor:pointer;transition:background .15s,color .15s;
+  }
+  .tab.active{background:var(--accent);color:#0B0F17;font-weight:600;}
+  .tab:hover:not(.active){background:var(--bg-raised);color:var(--text-1);}
+  .slider-field{min-width:150px;}
+  .slider-field input[type=range]{accent-color:var(--accent);width:100%;}
+  .slider-value{font-family:var(--font-mono);color:var(--text-1);font-size:12.5px;}
+  .checks{display:flex;flex-direction:column;gap:6px;}
+  .check-row{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-2);}
+  .check-row input{accent-color:var(--accent);}
+  button.primary{
+    background:var(--accent);color:#0B0F17;border:none;border-radius:7px;
+    padding:9px 18px;font-weight:600;font-size:13px;cursor:pointer;transition:filter .15s, transform .1s;
+    font-family:var(--font-body);
+  }
+  button.primary:hover{filter:brightness(1.08);}
+  button.primary:active{transform:translateY(1px);}
+  button.primary:disabled{filter:grayscale(0.6);opacity:.6;cursor:default;}
+  button.ghost{
+    background:transparent;border:1px solid var(--border);color:var(--text-2);border-radius:7px;
+    padding:6px 12px;font-size:12.5px;cursor:pointer;font-family:var(--font-body);
+  }
+  button.ghost:hover{border-color:var(--accent);color:var(--text-1);}
+
+  /* ---------- status ---------- */
+  #statusBar{min-height:20px;font-family:var(--font-mono);font-size:12px;color:var(--text-2);margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  #statusBar .err{color:var(--lagging);}
+  .spinner-ring{width:13px;height:13px;border-radius:50%;border:2px solid var(--border);border-top-color:var(--accent);animation:spin 0.8s linear infinite;flex:none;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ---------- main grid ---------- */
+  .main-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start;}
+  @media (max-width:980px){.main-grid{grid-template-columns:1fr;}}
+
+  .panel{background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;}
+  .chart-panel{position:relative;}
+  .chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .chart-head h2{font-family:var(--font-display);font-size:14px;margin:0;font-weight:600;color:var(--text-1);}
+  .chart-head .benchmark-note{font-size:11.5px;color:var(--text-3);font-family:var(--font-mono);}
+
+  #chartWrap{position:relative;width:100%;}
+  #rrgChart{width:100%;height:auto;display:block;}
+  .qlabel{font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:1.5px;}
+  .axislabel{font-family:var(--font-body);font-size:11px;fill:var(--text-3);}
+  .ticklabel{font-family:var(--font-mono);font-size:10px;fill:var(--text-3);}
+  .ticker-label{font-family:var(--font-mono);font-size:11.5px;font-weight:600;paint-order:stroke;stroke:var(--bg-panel);stroke-width:3px;}
+
+  .tickerpoint{cursor:pointer;}
+  .tickerpoint.dimmed{opacity:0.13;}
+  .tickerpoint.focused .final-dot{filter:drop-shadow(0 0 5px currentColor);}
+
+  .sweet-ring{animation:pulse 1.8s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:.9;stroke-width:1.6;}50%{opacity:.25;stroke-width:2.6;}}
+  @media (prefers-reduced-motion:reduce){
+    .sweet-ring{animation:none;opacity:0.75;}
+    .spinner-ring{animation:none;border-top-color:var(--border);}
+    .brand-mark::after{display:none;}
+  }
+
+  .legend{display:flex;flex-wrap:wrap;gap:12px 18px;margin-top:10px;font-size:11.5px;color:var(--text-2);align-items:center;}
+  .legend .lg-item{display:flex;align-items:center;gap:6px;}
+  .lg-dot{width:9px;height:9px;border-radius:50%;flex:none;}
+  .rotation-flow{font-family:var(--font-mono);color:var(--text-3);font-size:11px;margin-top:4px;}
+
+  #tooltip{
+    position:fixed;pointer-events:none;background:var(--bg-raised);border:1px solid var(--border);
+    border-radius:8px;padding:9px 11px;font-size:12px;color:var(--text-1);z-index:50;display:none;
+    box-shadow:0 8px 24px rgba(0,0,0,0.4);min-width:150px;
+  }
+  #tooltip .tt-title{font-family:var(--font-mono);font-weight:700;font-size:13px;margin-bottom:4px;}
+  #tooltip .tt-row{display:flex;justify-content:space-between;gap:14px;color:var(--text-2);font-family:var(--font-mono);font-size:11.5px;}
+  #tooltip .tt-row span:last-child{color:var(--text-1);}
+
+  /* ---------- table ---------- */
+  .table-panel{max-height:none;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  thead th{
+    text-align:left;color:var(--text-3);font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:0.5px;
+    padding:0 8px 8px;border-bottom:1px solid var(--border);cursor:pointer;user-select:none;white-space:nowrap;
+  }
+  thead th:hover{color:var(--text-1);}
+  thead th.sorted{color:var(--accent);}
+  tbody td{padding:7px 8px;border-bottom:1px solid var(--border-soft);font-family:var(--font-mono);white-space:nowrap;}
+  tbody tr{cursor:pointer;transition:background .1s;}
+  tbody tr:hover{background:var(--bg-panel-2);}
+  tbody tr.focused{background:var(--accent-dim);}
+  .sym-cell{font-weight:700;color:var(--text-1);}
+  .star{color:var(--gold);margin-right:3px;}
+  .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:700;letter-spacing:0.3px;}
+  .delta-up{color:var(--leading);}
+  .delta-down{color:var(--lagging);}
+  .rank-cell{color:var(--text-3);}
+  .empty-row td{color:var(--text-3);font-family:var(--font-body);padding:18px 8px;text-align:center;}
+
+  /* ---------- scrub bar ---------- */
+  .scrub-bar{
+    display:flex;align-items:center;gap:14px;background:var(--bg-panel);border:1px solid var(--border);
+    border-radius:var(--radius);padding:12px 16px;margin-top:14px;flex-wrap:wrap;
+  }
+  .scrub-bar input[type=range]{flex:1;min-width:160px;accent-color:var(--accent);}
+  #asOfLabel{font-family:var(--font-mono);font-size:12.5px;color:var(--text-1);white-space:nowrap;}
+  #asOfLabel .lag-note{color:var(--gold);}
+
+  /* ---------- methodology / footer ---------- */
+  details.methodology{
+    margin-top:16px;background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius);
+    padding:12px 16px;color:var(--text-2);font-size:12.5px;
+  }
+  details.methodology summary{cursor:pointer;color:var(--text-1);font-weight:600;font-family:var(--font-display);font-size:13px;}
+  details.methodology p{margin:10px 0 0;}
+  details.methodology code{font-family:var(--font-mono);background:var(--bg-panel-2);padding:1px 5px;border-radius:4px;font-size:11.5px;}
+  footer{margin-top:16px;color:var(--text-3);font-size:11px;text-align:center;line-height:1.7;}
+
+  @media (max-width:640px){
+    .controls{gap:10px 14px;}
+    .field{flex:1 1 140px;}
+    input[type=text]{min-width:0;width:100%;}
+    .ticker-field input[type=text]{min-width:0;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div>
+        <h1>Rotation Radar</h1>
+        <div class="tagline">Relative strength &amp; momentum across US sectors, industry groups, and stocks — versus a benchmark of your choice. Where is the tape actually rotating to?</div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <div id="loadedAtLabel">not loaded yet</div>
+      <div>data: Yahoo Finance, daily close</div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="field">
+      <label for="universeSelect">Universe</label>
+      <select id="universeSelect">
+        <option value="sectors">US Sectors (11 SPDR)</option>
+        <option value="industry">Industry Groups (10)</option>
+        <option value="aiinfra">AI Infra &amp; Semis</option>
+        <option value="custom">Custom tickers</option>
+      </select>
+    </div>
+    <div class="field ticker-field" id="tickerField">
+      <label id="tickerFieldLabel" for="tickerInput">Add tickers</label>
+      <input type="text" id="tickerInput" placeholder="e.g. MU, VRT, NVDA" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="benchmarkSelect">Benchmark</label>
+      <select id="benchmarkSelect">
+        <option value="SPY">SPY — S&amp;P 500</option>
+        <option value="QQQ">QQQ — Nasdaq 100</option>
+        <option value="DIA">DIA — Dow 30</option>
+        <option value="IWM">IWM — Russell 2000</option>
+        <option value="custom">Custom…</option>
+      </select>
+    </div>
+    <div class="field" id="customBenchField" style="display:none;">
+      <label for="customBenchInput">Custom benchmark</label>
+      <input type="text" id="customBenchInput" placeholder="e.g. VTI" style="min-width:110px;">
+    </div>
+    <div class="field">
+      <label>Lookback</label>
+      <div class="period-tabs" id="periodTabs">
+        <button class="tab" data-period="20">20D</button>
+        <button class="tab active" data-period="60">60D</button>
+        <button class="tab" data-period="120">120D</button>
+        <button class="tab" data-period="252">252D</button>
+      </div>
+    </div>
+    <div class="field slider-field">
+      <label for="tailSlider">Trail length: <span class="slider-value" id="tailValue">8</span></label>
+      <input type="range" id="tailSlider" min="1" max="15" value="8">
+    </div>
+    <div class="field slider-field">
+      <label for="sweetSlider">Sweet-spot window: <span class="slider-value" id="sweetValue">5</span>d</label>
+      <input type="range" id="sweetSlider" min="1" max="15" value="5">
+    </div>
+    <div class="field checks">
+      <label class="check-row"><input type="checkbox" id="hideNeutralChk"> Hide low-signal names (near center)</label>
+      <label class="check-row"><input type="checkbox" id="hideIlliquidChk"> Hide illiquid names (&lt;$20M avg $ vol)</label>
+    </div>
+    <div class="field">
+      <label>&nbsp;</label>
+      <button class="primary" id="loadBtn">Load data</button>
+    </div>
+  </div>
+
+  <div id="statusBar"></div>
+
+  <div class="main-grid">
+    <div class="panel chart-panel">
+      <div class="chart-head">
+        <h2>Rotation map</h2>
+        <div class="benchmark-note" id="benchNote">vs SPY · 60D lookback</div>
+      </div>
+      <div id="chartWrap">
+        <svg id="rrgChart" viewBox="0 0 700 700" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="panel table-panel">
+      <div class="chart-head">
+        <h2>Rankings</h2>
+        <button class="ghost" id="clearFocusBtn" style="display:none;">Clear selection ✕</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th data-sort="symbol">Symbol</th>
+            <th data-sort="quadrant">Quadrant</th>
+            <th data-sort="ratio">RS-Ratio</th>
+            <th data-sort="momentum">RS-Mom</th>
+            <th data-sort="days">Days</th>
+            <th data-sort="delta">5D Δ</th>
+          </tr>
+        </thead>
+        <tbody id="rankBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="scrub-bar">
+    <button class="ghost" id="playBtn">▶ Play</button>
+    <input type="range" id="scrubSlider" min="0" max="0" value="0">
+    <span id="asOfLabel">as of —</span>
+  </div>
+
+  <details class="methodology">
+    <summary>How this is calculated</summary>
+    <p><strong>Relative strength (RS):</strong> for every symbol, the natural log of (price ÷ benchmark price) each trading day, lightly smoothed with a 3-day average.</p>
+    <p><strong>RS-Ratio (x-axis):</strong> that smoothed log-ratio converted to a rolling z-score over your selected lookback window, then re-centered at 100. Above 100 = outperforming the benchmark over that window; below 100 = underperforming. This mirrors the standard <em>JdK RS-Ratio</em> concept popularized by Julius de Kempenaer for Relative Rotation Graphs.</p>
+    <p><strong>RS-Momentum (y-axis):</strong> the change in RS-Ratio over a shorter window (about a third of the main lookback, minimum 5 days), also z-scored and centered at 100. Above 100 = the relative trend is accelerating; below 100 = decelerating. Momentum typically turns before RS-Ratio does.</p>
+    <p><strong>Quadrants:</strong> <span style="color:var(--leading)">Leading</span> (Ratio≥100, Momentum≥100) → <span style="color:var(--weakening)">Weakening</span> (Ratio≥100, Momentum&lt;100) → <span style="color:var(--lagging)">Lagging</span> (both &lt;100) → <span style="color:var(--improving)">Improving</span> (Ratio&lt;100, Momentum≥100) → back to Leading. Rotation typically runs clockwise. The <span style="color:var(--gold)">★ sweet spot</span> flags names that just crossed from Improving into Leading within your chosen window — the classic "just turned strong" transition.</p>
+    <p>This is an independent, from-scratch implementation of the JdK RS-Ratio / RS-Momentum concept, not a reproduction of any single vendor's exact proprietary formula (those smoothing constants aren't publicly published) — StockCharts, Bloomberg, TradingView, and this tool will all show slightly different numbers for the same symbol, though the qualitative picture (who's leading, who's turning) is generally consistent across implementations.</p>
+    <p>Needs roughly <code>2× lookback + momentum window</code> trading days of shared history to produce a first valid point — a recently listed stock may not show up at longer lookbacks.</p>
+  </details>
+
+  <footer>
+    Technical/statistical visualization tool built on public price data. Not investment advice, not a recommendation to buy or sell anything.<br>
+    Live data fetched client-side from Yahoo Finance's public endpoint — if nothing loads, an ad blocker or network restriction may be interfering.
+  </footer>
+</div>
+
+<div id="tooltip"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================== constants ============================== */
+
+const UNIVERSES = {
+  sectors: ['XLK','XLF','XLV','XLY','XLP','XLE','XLI','XLB','XLU','XLRE','XLC'],
+  industry: ['SMH','IGV','XBI','KRE','XHB','XRT','IYT','XOP','TAN','GDX'],
+  aiinfra: ['NVDA','AVGO','AMD','MU','VRT','SMCI','ANET','TSM','MRVL','DELL'],
+  custom: []
+};
+const SECTOR_NAMES = {
+  XLK:'Technology',XLF:'Financials',XLV:'Health Care',XLY:'Cons. Discretionary',XLP:'Cons. Staples',
+  XLE:'Energy',XLI:'Industrials',XLB:'Materials',XLU:'Utilities',XLRE:'Real Estate',XLC:'Comm. Services',
+  SMH:'Semiconductors',IGV:'Software',XBI:'Biotech',KRE:'Regional Banks',XHB:'Homebuilders',
+  XRT:'Retail',IYT:'Transportation',XOP:'Oil & Gas E&P',TAN:'Solar',GDX:'Gold Miners'
+};
+const DEFAULT_CUSTOM = 'NVDA, AVGO, AMD, MU, VRT, SMCI, ANET, TSM, MRVL, DELL';
+const QUADRANT_COLOR = { Leading:'var(--leading)', Weakening:'var(--weakening)', Lagging:'var(--lagging)', Improving:'var(--improving)' };
+const QUADRANT_HEX   = { Leading:'#35D08A', Weakening:'#F0B94E', Lagging:'#F0685C', Improving:'#4FA6F0' };
+const STORE_KEY = 'rrg-settings-v1';
+const MAX_SCRUB = 150;
+const SMOOTH_WINDOW = 3;
+const LIQUIDITY_FLOOR = 20_000_000; // $20M avg daily dollar volume
+
+const PLOT = { left:75, right:675, top:30, bottom:630 };
+
+/* ============================== state ============================== */
+
+const state = {
+  universe: 'sectors',
+  extraTickers: [],
+  customTickers: DEFAULT_CUSTOM,
+  benchmark: 'SPY',
+  customBenchmark: '',
+  period: 60,
+  tailLength: 8,
+  sweetWindow: 5,
+  hideNeutral: false,
+  hideIlliquid: false,
+  scrubOffset: 0,
+  focusedTicker: null,
+  sortColumn: 'momentum',
+  sortDir: 'desc',
+  playing: false,
+
+  seriesByTicker: {},   // ticker -> {dates,prices,vols} aligned
+  computedByTicker: {}, // ticker -> {rsRatio[],rsMomentum[],quadrants[]}
+  commonDates: [],
+  loading: false,
+  errors: [],
+  loaded: false
+};
+
+/* ============================== math ============================== */
+
+function rollingStats(arr, window){
+  const n = arr.length;
+  const mean = new Array(n).fill(null);
+  const std = new Array(n).fill(null);
+  let sum = 0, sumSq = 0;
+  for (let i = 0; i < n; i++){
+    sum += arr[i]; sumSq += arr[i]*arr[i];
+    if (i >= window){ sum -= arr[i-window]; sumSq -= arr[i-window]*arr[i-window]; }
+    if (i >= window - 1){
+      const m = sum / window;
+      const variance = Math.max(0, sumSq/window - m*m);
+      const sampleVar = window > 1 ? (variance*window)/(window-1) : variance;
+      mean[i] = m; std[i] = Math.sqrt(sampleVar);
+    }
+  }
+  return { mean, std };
+}
+function zscoreSeries(arr, window, epsilon){
+  epsilon = epsilon || 1e-6;
+  const { mean, std } = rollingStats(arr, window);
+  return arr.map((v,i)=>{
+    if (mean[i] === null) return null;
+    const s = std[i] < epsilon ? epsilon : std[i];
+    return (v - mean[i]) / s;
+  });
+}
+function sma(arr, window){
+  const n = arr.length; const out = new Array(n).fill(null); let sum = 0;
+  for (let i=0;i<n;i++){ sum += arr[i]; if (i>=window) sum -= arr[i-window]; if (i>=window-1) out[i]=sum/window; }
+  return out;
+}
+function computeRRG(assetPrices, benchPrices, window, momLookback, smoothWindow){
+  smoothWindow = smoothWindow || SMOOTH_WINDOW;
+  const n = assetPrices.length;
+  const rsRaw = new Array(n);
+  for (let i=0;i<n;i++) rsRaw[i] = Math.log(assetPrices[i]/benchPrices[i]);
+  const rsSmoothed = sma(rsRaw, smoothWindow);
+  const rsForZ = rsSmoothed.map((v,i)=> v === null ? rsRaw[i] : v);
+  const ratioZ = zscoreSeries(rsForZ, window);
+  const rsRatio = ratioZ.map((z,i)=> i < window-1 ? null : 100 + z);
+  const momRaw = new Array(n).fill(null);
+  for (let i=0;i<n;i++){
+    if (rsRatio[i] !== null && i-momLookback >= 0 && rsRatio[i-momLookback] !== null){
+      momRaw[i] = rsRatio[i] - rsRatio[i-momLookback];
+    }
+  }
+  const firstMomIdx = momRaw.findIndex(v => v !== null);
+  const rsMomentum = new Array(n).fill(null);
+  if (firstMomIdx !== -1){
+    const tail = momRaw.slice(firstMomIdx).map(v => v === null ? 0 : v);
+    const z = zscoreSeries(tail, window);
+    for (let i=0;i<tail.length;i++) rsMomentum[firstMomIdx+i] = z[i] === null ? null : 100 + z[i];
+  }
+  return { rsRatio, rsMomentum };
+}
+// Wraps computeRRG to tolerate a leading run of nulls in assetPricesFull (dates before that
+// ticker's own history begins, e.g. a recent listing sharing an axis with older names). Only the
+// valid suffix is fed through the real computation; the result is padded back to full length so
+// every ticker still lines up against the same shared date axis.
+function computeRRGAligned(assetPricesFull, benchPricesFull, window, momLookback, smoothWindow){
+  const n = assetPricesFull.length;
+  let start = 0;
+  while (start < n && assetPricesFull[start] == null) start++;
+  if (start >= n) return { rsRatio: new Array(n).fill(null), rsMomentum: new Array(n).fill(null), historyDays: 0 };
+  const assetSuffix = assetPricesFull.slice(start);
+  const benchSuffix = benchPricesFull.slice(start);
+  const { rsRatio: rr, rsMomentum: rm } = computeRRG(assetSuffix, benchSuffix, window, momLookback, smoothWindow);
+  return {
+    rsRatio: new Array(start).fill(null).concat(rr),
+    rsMomentum: new Array(start).fill(null).concat(rm),
+    historyDays: n - start
+  };
+}
+function classifyQuadrant(ratio, momentum){
+  if (ratio == null || momentum == null) return null;
+  if (ratio >= 100 && momentum >= 100) return 'Leading';
+  if (ratio >= 100 && momentum < 100) return 'Weakening';
+  if (ratio < 100 && momentum < 100) return 'Lagging';
+  return 'Improving';
+}
+function quadrantInfoAt(quadrants, idx){
+  let i = idx;
+  while (i >= 0 && quadrants[i] == null) i--;
+  if (i < 0) return { quadrant:null, days:0, priorQuadrant:null };
+  const current = quadrants[i];
+  let days = 1, j = i-1;
+  while (j >= 0 && quadrants[j] === current){ days++; j--; }
+  const priorQuadrant = j >= 0 ? quadrants[j] : null;
+  return { quadrant: current, days, priorQuadrant };
+}
+function isSweetSpot(quadrants, idx, windowDays){
+  const info = quadrantInfoAt(quadrants, idx);
+  return info.quadrant === 'Leading' && info.priorQuadrant === 'Improving' && info.days <= windowDays;
+}
+
+/* ============================== data fetching ============================== */
+
+function delay(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+async function fetchOnce(url){
+  const res = await fetch(url, { headers: { 'anthropic-dangerous-direct-browser-access': 'true' } });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const json = await res.json();
+  if (json.chart && json.chart.error) throw new Error(json.chart.error.description || 'Yahoo API error');
+  const result = json.chart && json.chart.result && json.chart.result[0];
+  if (!result) throw new Error('No data in response');
+  return result;
+}
+
+// Network/CORS-level failures and rate-limit/server errors are worth a retry and worth trying the
+// mirror host. A definitive "Yahoo has no data for this symbol" answer is not -- both query1 and
+// query2 hit the same backend, so a bad ticker will fail the same way every time.
+function isTransientError(err){
+  const msg = String((err && err.message) || err);
+  if (/Failed to fetch|NetworkError|Load failed|fetch failed|TypeError/i.test(msg)) return true;
+  if (/^HTTP (429|500|502|503|504)\b/.test(msg)) return true;
+  return false;
+}
+
+async function fetchTicker(ticker){
+  const q = encodeURIComponent(ticker);
+  const hosts = ['query1.finance.yahoo.com', 'query2.finance.yahoo.com'];
+  let result = null, lastErr = null;
+  for (let attempt = 0; attempt < 2 && !result; attempt++){
+    let hitDefinitive = false;
+    for (const host of hosts){
+      const url = 'https://' + host + '/v8/finance/chart/' + q + '?range=5y&interval=1d';
+      try { result = await fetchOnce(url); break; }
+      catch(e){
+        lastErr = e;
+        if (!isTransientError(e)){ hitDefinitive = true; break; } // bad symbol -- trying the mirror host won't change the answer
+      }
+    }
+    if (result || hitDefinitive) break;
+    if (attempt === 0) await delay(700); // both hosts looked transient/blocked -- one retry pass
+  }
+  if (!result){
+    const raw = lastErr ? lastErr.message : 'Unknown error';
+    const hint = /Failed to fetch|NetworkError|Load failed|fetch failed/i.test(raw)
+      ? ' — looks like a network/CORS block rather than a bad symbol (an ad blocker or firewall may be interfering with finance.yahoo.com)'
+      : '';
+    throw new Error(raw + hint);
+  }
+  const timestamps = result.timestamp || [];
+  const quote = (result.indicators && result.indicators.quote && result.indicators.quote[0]) || {};
+  const adjBlock = result.indicators && result.indicators.adjclose && result.indicators.adjclose[0];
+  const adj = adjBlock && adjBlock.adjclose;
+  const closes = (adj && adj.length === timestamps.length) ? adj : quote.close;
+  const volumes = quote.volume || [];
+  const dates = [], prices = [], vols = [];
+  let lastPrice = null;
+  for (let i=0;i<timestamps.length;i++){
+    const d = new Date(timestamps[i]*1000).toISOString().slice(0,10);
+    let p = closes ? closes[i] : null;
+    if (p == null || !isFinite(p)) p = lastPrice;
+    if (p == null) continue;
+    lastPrice = p;
+    dates.push(d); prices.push(p); vols.push(volumes[i] == null ? null : volumes[i]);
+  }
+  return { ticker, dates, prices, vols };
+}
+
+function alignSeries(seriesMap, benchTicker){
+  const bench = seriesMap[benchTicker];
+  if (!bench) throw new Error('Benchmark data missing');
+  const masterDates = bench.dates; // benchmark defines the shared axis; other tickers are looked up against it
+  const aligned = {};
+  for (const k in seriesMap){
+    const s = seriesMap[k];
+    const idx = new Map(s.dates.map((d,i)=>[d,i]));
+    aligned[k] = {
+      dates: masterDates,
+      prices: masterDates.map(d => idx.has(d) ? s.prices[idx.get(d)] : null),
+      vols: masterDates.map(d => idx.has(d) ? s.vols[idx.get(d)] : null)
+    };
+  }
+  return aligned;
+}
+
+/* ============================== helpers ============================== */
+
+function currentTickerList(){
+  let base;
+  if (state.universe === 'custom'){
+    base = state.customTickers.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean);
+  } else {
+    base = UNIVERSES[state.universe].slice();
+  }
+  const extra = state.extraTickers.map(s=>s.toUpperCase());
+  const all = base.concat(extra);
+  return Array.from(new Set(all));
+}
+function currentBenchmark(){
+  return state.benchmark === 'custom' ? (state.customBenchmark.trim().toUpperCase() || 'SPY') : state.benchmark;
+}
+function momLookbackFor(period){ return Math.max(5, Math.round(period/3)); }
+
+function formatDate(dstr){
+  const parts = dstr.split('-').map(Number);
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return months[parts[1]-1] + ' ' + parts[2] + ', ' + parts[0];
+}
+function fmt1(v){ return (v==null || !isFinite(v)) ? '—' : v.toFixed(1); }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ============================== persistence ============================== */
+
+async function loadSettings(){
+  try {
+    const res = await window.storage.get('rrg-settings');
+    if (res && res.value){
+      const saved = JSON.parse(res.value);
+      Object.assign(state, saved);
+    }
+  } catch(e){ /* no saved settings yet, use defaults */ }
+}
+let saveTimer = null;
+function saveSettingsSoon(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    try {
+      const toSave = {
+        universe: state.universe, extraTickers: state.extraTickers, customTickers: state.customTickers,
+        benchmark: state.benchmark, customBenchmark: state.customBenchmark, period: state.period,
+        tailLength: state.tailLength, sweetWindow: state.sweetWindow,
+        hideNeutral: state.hideNeutral, hideIlliquid: state.hideIlliquid
+      };
+      await window.storage.set('rrg-settings', JSON.stringify(toSave));
+    } catch(e){ /* non-fatal */ }
+  }, 400);
+}
+
+/* ============================== load pipeline ============================== */
+
+async function loadData(){
+  if (state.loading) return;
+  state.loading = true; state.errors = []; state.loaded = false;
+  state.focusedTicker = null;
+  renderStatus();
+  document.getElementById('loadBtn').disabled = true;
+  document.getElementById('loadBtn').textContent = 'Loading…';
+
+  const bench = currentBenchmark();
+  const tickers = currentTickerList();
+  const others = tickers.filter(t => t !== bench);
+
+  const seriesMap = {};
+
+  renderStatus('Fetching benchmark ' + bench + '…');
+  try {
+    const s = await fetchTicker(bench);
+    if (s.prices.length < 30) throw new Error('Not enough history');
+    seriesMap[bench] = s;
+  } catch(e){
+    state.errors.push({ ticker: bench, message: e.message || String(e) });
+    state.loading = false;
+    document.getElementById('loadBtn').disabled = false;
+    document.getElementById('loadBtn').textContent = 'Refresh';
+    const reason = e.message || String(e);
+    document.getElementById('statusBar').innerHTML = '<span class="err">Benchmark ' + escapeHtml(bench) + ' failed to load: ' + escapeHtml(reason) + '</span>';
+    renderEmptyState('Benchmark ' + bench + ' failed to load: ' + reason + '. Try Refresh — if it keeps happening, an ad blocker or network filter is likely blocking finance.yahoo.com.');
+    return;
+  }
+
+  let done = 1;
+  renderStatus('Fetching prices… (' + done + '/' + (others.length+1) + ')');
+  for (let i=0;i<others.length;i++){
+    const sym = others[i];
+    await delay(120); // gentle stagger so we don't fire everything at once
+    try {
+      const s = await fetchTicker(sym);
+      if (s.prices.length < 30) throw new Error('Not enough history');
+      seriesMap[sym] = s;
+    } catch(e){
+      state.errors.push({ ticker: sym, message: e.message || String(e) });
+    }
+    done++;
+    renderStatus('Fetching prices… (' + done + '/' + (others.length+1) + ')');
+  }
+
+  let aligned;
+  try {
+    aligned = alignSeries(seriesMap, bench);
+  } catch(e){
+    state.loading = false;
+    document.getElementById('loadBtn').disabled = false;
+    document.getElementById('loadBtn').textContent = 'Refresh';
+    document.getElementById('statusBar').innerHTML = '<span class="err">Could not align price history: ' + escapeHtml(e.message) + '</span>';
+    renderEmptyState('Could not align price history across symbols: ' + e.message);
+    return;
+  }
+
+  const window_ = state.period;
+  const momLookback = momLookbackFor(window_);
+  const minRequired = window_ + momLookback + window_ + 10;
+  if (aligned[bench].dates.length < minRequired){
+    state.loading = false;
+    document.getElementById('loadBtn').disabled = false;
+    document.getElementById('loadBtn').textContent = 'Refresh';
+    document.getElementById('statusBar').innerHTML = '<span class="err">Benchmark ' + escapeHtml(bench) + ' only has ' + aligned[bench].dates.length + ' days of shared history — a ' + window_ + 'D lookback needs about ' + minRequired + '. Try a shorter lookback.</span>';
+    renderEmptyState('Not enough history on ' + bench + ' (' + aligned[bench].dates.length + ' days) for a ' + window_ + 'D lookback. Try a shorter lookback.');
+    return;
+  }
+
+  state.commonDates = aligned[bench].dates;
+  state.seriesByTicker = aligned;
+  state.computedByTicker = {};
+  for (const t of Object.keys(aligned)){
+    if (t === bench) continue;
+    const { rsRatio, rsMomentum, historyDays } = computeRRGAligned(aligned[t].prices, aligned[bench].prices, window_, momLookback);
+    const quadrants = rsRatio.map((r,i)=>classifyQuadrant(r, rsMomentum[i]));
+    state.computedByTicker[t] = { rsRatio, rsMomentum, quadrants };
+    if (!rsRatio.some(v => v != null)){
+      state.errors.push({ ticker: t, message: 'only ' + historyDays + ' days of history — needs ~' + minRequired + ' for a ' + window_ + 'D lookback' });
+    }
+  }
+
+  state.loading = false; state.loaded = true;
+  state.scrubOffset = 0;
+  document.getElementById('loadBtn').disabled = false;
+  document.getElementById('loadBtn').textContent = 'Refresh';
+  document.getElementById('loadedAtLabel').textContent = 'loaded ' + new Date().toLocaleTimeString();
+  renderStatus();
+  setupScrubRange();
+  saveSettingsSoon();
+  renderAll();
+}
+
+/* ============================== rendering: status & legend ============================== */
+
+function renderStatus(loadingMsg){
+  const bar = document.getElementById('statusBar');
+  let html = '';
+  if (state.loading){
+    html += '<span class="spinner-ring"></span><span>' + (loadingMsg || 'Loading…') + '</span>';
+  } else if (state.errors.length){
+    html += '<span class="err">Could not load: ' + state.errors.map(e => escapeHtml(e.ticker) + ' (' + escapeHtml(e.message) + ')').join(', ') + '</span>';
+  } else if (state.loaded){
+    html += '<span>' + Object.keys(state.seriesByTicker).length + ' symbols loaded ✓</span>';
+  }
+  bar.innerHTML = html;
+}
+
+function renderEmptyState(message){
+  document.getElementById('rrgChart').innerHTML =
+    '<text x="350" y="345" text-anchor="middle" fill="var(--text-2)" font-family="var(--font-body)" font-size="13">' + escapeHtml(message) + '</text>';
+  document.getElementById('rankBody').innerHTML = '<tr class="empty-row"><td colspan="7">Nothing to rank yet.</td></tr>';
+  document.getElementById('legend').innerHTML = '';
+}
+
+function renderLegend(){
+  const legend = document.getElementById('legend');
+  legend.innerHTML =
+    '<div class="lg-item"><span class="lg-dot" style="background:' + QUADRANT_HEX.Leading + '"></span>Leading</div>' +
+    '<div class="lg-item"><span class="lg-dot" style="background:' + QUADRANT_HEX.Weakening + '"></span>Weakening</div>' +
+    '<div class="lg-item"><span class="lg-dot" style="background:' + QUADRANT_HEX.Lagging + '"></span>Lagging</div>' +
+    '<div class="lg-item"><span class="lg-dot" style="background:' + QUADRANT_HEX.Improving + '"></span>Improving</div>' +
+    '<div class="lg-item">★ <span style="color:var(--gold)">just turned Leading</span></div>' +
+    '<div class="rotation-flow" style="width:100%;">Improving → Leading → Weakening → Lagging → (back to Improving), typically clockwise</div>';
+}
+
+/* ============================== rendering: chart ============================== */
+
+function asOfIndex(){
+  return Math.max(0, state.commonDates.length - 1 - state.scrubOffset);
+}
+
+function tailFor(ticker, asOf){
+  const c = state.computedByTicker[ticker];
+  if (!c) return [];
+  const pts = [];
+  for (let i = Math.max(0, asOf - state.tailLength + 1); i <= asOf; i++){
+    if (c.rsRatio[i] != null && c.rsMomentum[i] != null){
+      pts.push({ i, ratio: c.rsRatio[i], momentum: c.rsMomentum[i], quadrant: c.quadrants[i] });
+    }
+  }
+  return pts;
+}
+function avgDollarVol(ticker, asOf){
+  const s = state.seriesByTicker[ticker];
+  if (!s) return null;
+  let sum = 0, n = 0;
+  for (let i = Math.max(0, asOf-19); i <= asOf; i++){
+    if (s.vols[i] != null && s.prices[i] != null){ sum += s.vols[i]*s.prices[i]; n++; }
+  }
+  return n ? sum/n : null;
+}
+
+function visibleTickers(asOf){
+  const bench = currentBenchmark();
+  return Object.keys(state.computedByTicker).filter(t => {
+    if (t === bench) return false;
+    const c = state.computedByTicker[t];
+    if (c.rsRatio[asOf] == null || c.rsMomentum[asOf] == null) return false;
+    if (state.hideNeutral){
+      const dist = Math.hypot(c.rsRatio[asOf]-100, c.rsMomentum[asOf]-100);
+      if (dist < 1.0) return false;
+    }
+    if (state.hideIlliquid){
+      const dv = avgDollarVol(t, asOf);
+      if (dv != null && dv < LIQUIDITY_FLOOR) return false;
+    }
+    return true;
+  });
+}
+
+function xPix(v, half){ return PLOT.left + ((v-100)+half)/(2*half) * (PLOT.right-PLOT.left); }
+function yPix(v, half){ return PLOT.bottom - ((v-100)+half)/(2*half) * (PLOT.bottom-PLOT.top); }
+
+function buildChartSVG(){
+  const asOf = asOfIndex();
+  const tickers = visibleTickers(asOf);
+
+  if (!tickers.length){
+    return '<text x="350" y="345" text-anchor="middle" fill="var(--text-2)" font-family="var(--font-body)" font-size="13">No names to show — adjust filters or universe.</text>';
+  }
+
+  // shared symmetric half-span across both axes so the center cross sits at the plot's true center
+  let maxDev = 3;
+  for (const t of tickers){
+    for (const p of tailFor(t, asOf)){
+      maxDev = Math.max(maxDev, Math.abs(p.ratio-100), Math.abs(p.momentum-100));
+    }
+  }
+  const half = maxDev * 1.18;
+  const cx = xPix(100, half), cy = yPix(100, half);
+
+  let svg = '';
+
+  // quadrant tints
+  svg += '<rect x="' + cx + '" y="' + PLOT.top + '" width="' + (PLOT.right-cx) + '" height="' + (cy-PLOT.top) + '" fill="var(--leading-dim)"/>';
+  svg += '<rect x="' + cx + '" y="' + cy + '" width="' + (PLOT.right-cx) + '" height="' + (PLOT.bottom-cy) + '" fill="var(--weakening-dim)"/>';
+  svg += '<rect x="' + PLOT.left + '" y="' + cy + '" width="' + (cx-PLOT.left) + '" height="' + (PLOT.bottom-cy) + '" fill="var(--lagging-dim)"/>';
+  svg += '<rect x="' + PLOT.left + '" y="' + PLOT.top + '" width="' + (cx-PLOT.left) + '" height="' + (cy-PLOT.top) + '" fill="var(--improving-dim)"/>';
+
+  // radar rings
+  const maxR = Math.min(PLOT.right-cx, cx-PLOT.left, cy-PLOT.top, PLOT.bottom-cy);
+  for (let k=1;k<=3;k++){
+    svg += '<circle cx="'+cx+'" cy="'+cy+'" r="'+(maxR*k/3)+'" fill="none" stroke="var(--border)" stroke-width="1" opacity="0.55"/>';
+  }
+
+  // center cross
+  svg += '<line x1="'+cx+'" y1="'+PLOT.top+'" x2="'+cx+'" y2="'+PLOT.bottom+'" stroke="var(--border)" stroke-width="1.2" stroke-dasharray="3,4"/>';
+  svg += '<line x1="'+PLOT.left+'" y1="'+cy+'" x2="'+PLOT.right+'" y2="'+cy+'" stroke="var(--border)" stroke-width="1.2" stroke-dasharray="3,4"/>';
+
+  // quadrant labels
+  svg += '<text class="qlabel" x="'+(PLOT.right-10)+'" y="'+(PLOT.top+20)+'" text-anchor="end" fill="var(--leading)" opacity="0.85">LEADING</text>';
+  svg += '<text class="qlabel" x="'+(PLOT.right-10)+'" y="'+(PLOT.bottom-10)+'" text-anchor="end" fill="var(--weakening)" opacity="0.85">WEAKENING</text>';
+  svg += '<text class="qlabel" x="'+(PLOT.left+10)+'" y="'+(PLOT.bottom-10)+'" text-anchor="start" fill="var(--lagging)" opacity="0.85">LAGGING</text>';
+  svg += '<text class="qlabel" x="'+(PLOT.left+10)+'" y="'+(PLOT.top+20)+'" text-anchor="start" fill="var(--improving)" opacity="0.85">IMPROVING</text>';
+
+  // axis ticks (5 steps)
+  for (let s=0;s<=4;s++){
+    const val = 100 - half + (2*half)*s/4;
+    const px = xPix(val, half), py = yPix(val, half);
+    svg += '<line x1="'+px+'" y1="'+PLOT.bottom+'" x2="'+px+'" y2="'+(PLOT.bottom+5)+'" stroke="var(--text-3)" stroke-width="1"/>';
+    svg += '<text class="ticklabel" x="'+px+'" y="'+(PLOT.bottom+17)+'" text-anchor="middle">'+val.toFixed(1)+'</text>';
+    svg += '<line x1="'+(PLOT.left-5)+'" y1="'+py+'" x2="'+PLOT.left+'" y2="'+py+'" stroke="var(--text-3)" stroke-width="1"/>';
+    svg += '<text class="ticklabel" x="'+(PLOT.left-9)+'" y="'+(py+3)+'" text-anchor="end">'+val.toFixed(1)+'</text>';
+  }
+  svg += '<text class="axislabel" x="'+((PLOT.left+PLOT.right)/2)+'" y="'+(PLOT.bottom+38)+'" text-anchor="middle">RS-RATIO</text>';
+  svg += '<text class="axislabel" x="0" y="0" text-anchor="middle" transform="translate('+(PLOT.left-45)+','+((PLOT.top+PLOT.bottom)/2)+') rotate(-90)">RS-MOMENTUM</text>';
+  svg += '<text class="ticklabel" x="'+(cx+6)+'" y="'+(cy-6)+'" fill="var(--text-2)" font-weight="600">'+escapeHtml(currentBenchmark())+'</text>';
+
+  // ticker trails
+  const focus = state.focusedTicker;
+  const order = tickers.slice().sort((a,b)=> (a===focus?1:0) - (b===focus?1:0)); // draw focused last (on top)
+
+  for (const t of order){
+    const pts = tailFor(t, asOf);
+    if (!pts.length) continue;
+    const dimmed = focus && focus !== t;
+    const px = pts.map(p => ({ x: xPix(p.ratio, half), y: yPix(p.momentum, half), q: p.quadrant }));
+
+    svg += '<g class="tickerpoint' + (dimmed?' dimmed':'') + (focus===t?' focused':'') + '" data-ticker="'+escapeHtml(t)+'">';
+
+    for (let i=1;i<px.length;i++){
+      const frac = i/(px.length-1 || 1);
+      const op = 0.22 + 0.62*frac;
+      const w = 1.3 + 1.4*frac;
+      svg += '<line x1="'+px[i-1].x+'" y1="'+px[i-1].y+'" x2="'+px[i].x+'" y2="'+px[i].y+'" stroke="'+QUADRANT_HEX[px[i].q]+'" stroke-width="'+w+'" opacity="'+op+'" stroke-linecap="round"/>';
+    }
+    for (let i=0;i<px.length-1;i++){
+      const frac = (i+1)/(px.length || 1);
+      svg += '<circle cx="'+px[i].x+'" cy="'+px[i].y+'" r="'+(2+1.5*frac)+'" fill="'+QUADRANT_HEX[px[i].q]+'" opacity="'+(0.35+0.4*frac)+'"/>';
+    }
+
+    const last = px[px.length-1];
+    const lastPt = pts[pts.length-1];
+    if (isSweetSpot(state.computedByTicker[t].quadrants, asOf, state.sweetWindow)){
+      svg += '<circle class="sweet-ring" cx="'+last.x+'" cy="'+last.y+'" r="11.5" fill="none" stroke="var(--gold)" stroke-width="1.8"/>';
+    }
+    svg += '<circle class="final-dot" cx="'+last.x+'" cy="'+last.y+'" r="6.5" fill="'+QUADRANT_HEX[lastPt.quadrant]+'" stroke="var(--bg-panel)" stroke-width="1.6" style="color:'+QUADRANT_HEX[lastPt.quadrant]+'"/>';
+    const labelDx = (last.x > (cx)) ? 10 : -10;
+    const anchor = labelDx>0 ? 'start' : 'end';
+    svg += '<text class="ticker-label" x="'+(last.x+labelDx)+'" y="'+(last.y+4)+'" text-anchor="'+anchor+'" fill="'+QUADRANT_HEX[lastPt.quadrant]+'">'+escapeHtml(t)+'</text>';
+    svg += '</g>';
+  }
+
+  return svg;
+}
+
+function renderChart(){
+  document.getElementById('rrgChart').innerHTML = buildChartSVG();
+  const p = state.period, b = currentBenchmark();
+  document.getElementById('benchNote').textContent = 'vs ' + b + ' · ' + p + 'D lookback';
+  renderLegend();
+}
+
+/* ============================== rendering: table ============================== */
+
+function tableRows(){
+  const asOf = asOfIndex();
+  const tickers = visibleTickers(asOf);
+  const rows = tickers.map(t => {
+    const c = state.computedByTicker[t];
+    const ratio = c.rsRatio[asOf], momentum = c.rsMomentum[asOf];
+    const info = quadrantInfoAt(c.quadrants, asOf);
+    const sweet = isSweetSpot(c.quadrants, asOf, state.sweetWindow);
+    const prevIdx = asOf-5;
+    const delta = (prevIdx>=0 && c.rsRatio[prevIdx]!=null) ? ratio - c.rsRatio[prevIdx] : null;
+    return { ticker:t, ratio, momentum, quadrant: info.quadrant, days: info.days, sweet, delta };
+  });
+  const sweetRows = rows.filter(r=>r.sweet).sort((a,b)=>a.days-b.days);
+  const restRows = rows.filter(r=>!r.sweet);
+  const dir = state.sortDir === 'asc' ? 1 : -1;
+  restRows.sort((a,b)=>{
+    let av, bv;
+    switch(state.sortColumn){
+      case 'symbol': av=a.ticker; bv=b.ticker; return dir*av.localeCompare(bv);
+      case 'quadrant': av=a.quadrant||''; bv=b.quadrant||''; return dir*av.localeCompare(bv);
+      case 'days': av=a.days; bv=b.days; break;
+      case 'delta': av=a.delta==null?-Infinity:a.delta; bv=b.delta==null?-Infinity:b.delta; break;
+      case 'ratio': av=a.ratio; bv=b.ratio; break;
+      default: av=a.momentum; bv=b.momentum;
+    }
+    return dir*(av-bv);
+  });
+  return sweetRows.concat(restRows);
+}
+
+function renderTable(){
+  const rows = tableRows();
+  const body = document.getElementById('rankBody');
+  if (!rows.length){
+    body.innerHTML = '<tr class="empty-row"><td colspan="7">No names to rank — adjust filters or universe.</td></tr>';
+    return;
+  }
+  let html = '';
+  rows.forEach((r,i)=>{
+    const focused = state.focusedTicker === r.ticker;
+    const deltaClass = r.delta==null ? '' : (r.delta>=0 ? 'delta-up' : 'delta-down');
+    const deltaTxt = r.delta==null ? '—' : (r.delta>=0?'▲ ':'▼ ') + Math.abs(r.delta).toFixed(1);
+    const name = SECTOR_NAMES[r.ticker] ? '<div style="font-size:10px;color:var(--text-3);font-family:var(--font-body);">'+SECTOR_NAMES[r.ticker]+'</div>' : '';
+    html += '<tr data-ticker="'+escapeHtml(r.ticker)+'" class="'+(focused?'focused':'')+'">' +
+      '<td class="rank-cell">'+(i+1)+'</td>' +
+      '<td class="sym-cell">'+(r.sweet?'<span class="star">★</span>':'')+escapeHtml(r.ticker)+name+'</td>' +
+      '<td><span class="pill" style="background:color-mix(in srgb, '+QUADRANT_HEX[r.quadrant]+' 18%, transparent); color:'+QUADRANT_HEX[r.quadrant]+'">'+r.quadrant+'</span></td>' +
+      '<td>'+fmt1(r.ratio)+'</td>' +
+      '<td>'+fmt1(r.momentum)+'</td>' +
+      '<td>'+r.days+'d</td>' +
+      '<td class="'+deltaClass+'">'+deltaTxt+'</td>' +
+      '</tr>';
+  });
+  body.innerHTML = html;
+
+  document.querySelectorAll('thead th[data-sort]').forEach(th=>{
+    th.classList.toggle('sorted', th.dataset.sort === state.sortColumn);
+  });
+  document.getElementById('clearFocusBtn').style.display = state.focusedTicker ? 'inline-block' : 'none';
+}
+
+/* ============================== scrub / as-of ============================== */
+
+function setupScrubRange(){
+  let minFirstValid = Infinity;
+  for (const t in state.computedByTicker){
+    const q = state.computedByTicker[t].quadrants;
+    const idx = q.findIndex(v=>v!=null);
+    if (idx !== -1) minFirstValid = Math.min(minFirstValid, idx);
+  }
+  const lastIdx = state.commonDates.length - 1;
+  const maxScrub = isFinite(minFirstValid) ? Math.max(0, Math.min(MAX_SCRUB, lastIdx - minFirstValid)) : 0;
+  const slider = document.getElementById('scrubSlider');
+  slider.max = String(maxScrub);
+  slider.value = '0';
+  state.scrubOffset = 0;
+}
+
+function renderAsOfLabel(){
+  const asOf = asOfIndex();
+  const d = state.commonDates[asOf];
+  const lag = state.scrubOffset > 0 ? ' <span class="lag-note">(' + state.scrubOffset + ' trading days back)</span>' : '';
+  document.getElementById('asOfLabel').innerHTML = 'as of ' + (d ? formatDate(d) : '—') + lag;
+}
+
+/* ============================== render orchestration ============================== */
+
+function renderAll(){
+  if (!state.loaded) return;
+  renderChart();
+  renderTable();
+  renderAsOfLabel();
+}
+
+/* ============================== tooltip ============================== */
+
+function showTooltip(ticker, clientX, clientY){
+  const asOf = asOfIndex();
+  const c = state.computedByTicker[ticker];
+  if (!c) return;
+  const ratio = c.rsRatio[asOf], momentum = c.rsMomentum[asOf];
+  const info = quadrantInfoAt(c.quadrants, asOf);
+  const tt = document.getElementById('tooltip');
+  const name = SECTOR_NAMES[ticker] ? '<div style="color:var(--text-3);font-size:11px;margin-bottom:3px;">'+SECTOR_NAMES[ticker]+'</div>' : '';
+  tt.innerHTML =
+    '<div class="tt-title" style="color:'+QUADRANT_HEX[info.quadrant]+'">'+escapeHtml(ticker)+'</div>' + name +
+    '<div class="tt-row"><span>Quadrant</span><span>'+info.quadrant+'</span></div>' +
+    '<div class="tt-row"><span>RS-Ratio</span><span>'+fmt1(ratio)+'</span></div>' +
+    '<div class="tt-row"><span>RS-Momentum</span><span>'+fmt1(momentum)+'</span></div>' +
+    '<div class="tt-row"><span>Days in quadrant</span><span>'+info.days+'d</span></div>';
+  tt.style.display = 'block';
+  positionTooltip(clientX, clientY);
+}
+function positionTooltip(clientX, clientY){
+  const tt = document.getElementById('tooltip');
+  tt.style.left = Math.min(clientX+14, window.innerWidth-190) + 'px';
+  tt.style.top = Math.max(clientY-10, 8) + 'px';
+}
+function hideTooltip(){ document.getElementById('tooltip').style.display = 'none'; }
+
+/* ============================== events ============================== */
+
+function updateTickerFieldUI(){
+  const label = document.getElementById('tickerFieldLabel');
+  const input = document.getElementById('tickerInput');
+  if (state.universe === 'custom'){
+    label.textContent = 'Tickers';
+    input.value = state.customTickers;
+    input.placeholder = 'e.g. NVDA, AVGO, MU, VRT';
+  } else {
+    label.textContent = 'Add extra tickers';
+    input.value = state.extraTickers.join(', ');
+    input.placeholder = 'append e.g. MU, VRT to this universe';
+  }
+}
+
+function attachEvents(){
+  const universeSelect = document.getElementById('universeSelect');
+  universeSelect.value = state.universe;
+  universeSelect.addEventListener('change', ()=>{
+    state.universe = universeSelect.value;
+    updateTickerFieldUI();
+  });
+
+  const tickerInput = document.getElementById('tickerInput');
+  tickerInput.addEventListener('change', ()=>{
+    if (state.universe === 'custom') state.customTickers = tickerInput.value;
+    else state.extraTickers = tickerInput.value.split(',').map(s=>s.trim()).filter(Boolean);
+  });
+
+  const benchmarkSelect = document.getElementById('benchmarkSelect');
+  benchmarkSelect.value = state.benchmark;
+  document.getElementById('customBenchField').style.display = state.benchmark === 'custom' ? 'flex' : 'none';
+  document.getElementById('customBenchInput').value = state.customBenchmark;
+  benchmarkSelect.addEventListener('change', ()=>{
+    state.benchmark = benchmarkSelect.value;
+    document.getElementById('customBenchField').style.display = state.benchmark === 'custom' ? 'flex' : 'none';
+  });
+  document.getElementById('customBenchInput').addEventListener('change', (e)=>{
+    state.customBenchmark = e.target.value;
+  });
+
+  document.querySelectorAll('.tab[data-period]').forEach(btn=>{
+    if (Number(btn.dataset.period) === state.period) btn.classList.add('active');
+    else btn.classList.remove('active');
+    btn.addEventListener('click', ()=>{
+      state.period = Number(btn.dataset.period);
+      document.querySelectorAll('.tab[data-period]').forEach(b=>b.classList.toggle('active', b===btn));
+    });
+  });
+
+  const tailSlider = document.getElementById('tailSlider');
+  tailSlider.value = state.tailLength;
+  document.getElementById('tailValue').textContent = state.tailLength;
+  tailSlider.addEventListener('input', ()=>{
+    state.tailLength = Number(tailSlider.value);
+    document.getElementById('tailValue').textContent = state.tailLength;
+    renderAll();
+  });
+
+  const sweetSlider = document.getElementById('sweetSlider');
+  sweetSlider.value = state.sweetWindow;
+  document.getElementById('sweetValue').textContent = state.sweetWindow;
+  sweetSlider.addEventListener('input', ()=>{
+    state.sweetWindow = Number(sweetSlider.value);
+    document.getElementById('sweetValue').textContent = state.sweetWindow;
+    renderAll();
+  });
+
+  const hideNeutralChk = document.getElementById('hideNeutralChk');
+  hideNeutralChk.checked = state.hideNeutral;
+  hideNeutralChk.addEventListener('change', ()=>{ state.hideNeutral = hideNeutralChk.checked; renderAll(); });
+
+  const hideIlliquidChk = document.getElementById('hideIlliquidChk');
+  hideIlliquidChk.checked = state.hideIlliquid;
+  hideIlliquidChk.addEventListener('change', ()=>{ state.hideIlliquid = hideIlliquidChk.checked; renderAll(); });
+
+  document.getElementById('loadBtn').addEventListener('click', loadData);
+
+  document.querySelectorAll('thead th[data-sort]').forEach(th=>{
+    th.setAttribute('tabindex','0');
+    th.addEventListener('click', ()=>{
+      const col = th.dataset.sort;
+      if (state.sortColumn === col) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      else { state.sortColumn = col; state.sortDir = 'desc'; }
+      renderTable();
+    });
+    th.addEventListener('keydown', (e)=>{ if (e.key==='Enter' || e.key===' ') { e.preventDefault(); th.click(); } });
+  });
+
+  document.getElementById('clearFocusBtn').addEventListener('click', ()=>{
+    state.focusedTicker = null; renderAll();
+  });
+
+  // event delegation: chart hover / click
+  const svg = document.getElementById('rrgChart');
+  svg.addEventListener('mousemove', (e)=>{
+    const g = e.target.closest('[data-ticker]');
+    if (g){ showTooltip(g.dataset.ticker, e.clientX, e.clientY); }
+    else hideTooltip();
+  });
+  svg.addEventListener('mouseleave', hideTooltip);
+  svg.addEventListener('click', (e)=>{
+    const g = e.target.closest('[data-ticker]');
+    if (!g) return;
+    const t = g.dataset.ticker;
+    state.focusedTicker = state.focusedTicker === t ? null : t;
+    renderAll();
+  });
+
+  // event delegation: table row click
+  document.getElementById('rankBody').addEventListener('click', (e)=>{
+    const tr = e.target.closest('tr[data-ticker]');
+    if (!tr) return;
+    const t = tr.dataset.ticker;
+    state.focusedTicker = state.focusedTicker === t ? null : t;
+    renderAll();
+  });
+  document.getElementById('rankBody').addEventListener('mousemove', (e)=>{
+    const tr = e.target.closest('tr[data-ticker]');
+    if (tr) showTooltip(tr.dataset.ticker, e.clientX, e.clientY);
+  });
+  document.getElementById('rankBody').addEventListener('mouseleave', hideTooltip);
+
+  // scrub slider + play
+  const scrubSlider = document.getElementById('scrubSlider');
+  scrubSlider.addEventListener('input', ()=>{
+    state.scrubOffset = Number(scrubSlider.value);
+    renderAll();
+  });
+
+  let playTimer = null;
+  const playBtn = document.getElementById('playBtn');
+  playBtn.addEventListener('click', ()=>{
+    if (state.playing){
+      state.playing = false; clearInterval(playTimer); playBtn.textContent = '▶ Play';
+      return;
+    }
+    if (state.scrubOffset === 0) state.scrubOffset = Number(scrubSlider.max);
+    state.playing = true; playBtn.textContent = '⏸ Pause';
+    playTimer = setInterval(()=>{
+      state.scrubOffset = Math.max(0, state.scrubOffset - 1);
+      scrubSlider.value = String(state.scrubOffset);
+      renderAll();
+      if (state.scrubOffset === 0){ state.playing = false; clearInterval(playTimer); playBtn.textContent = '▶ Play'; }
+    }, 180);
+  });
+}
+
+/* ============================== init ============================== */
+
+async function init(){
+  await loadSettings();
+  document.getElementById('universeSelect').value = state.universe;
+  updateTickerFieldUI();
+  attachEvents();
+  await loadData();
+}
+init();
+
+})();
+</script>
+</body>
+</html>
