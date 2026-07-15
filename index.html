@@ -520,7 +520,9 @@ async function fetchTicker(ticker){
   for (let attempt = 0; attempt < 2 && !result; attempt++){
     let hitDefinitive = false;
     for (const host of hosts){
-      const url = 'https://' + host + '/v8/finance/chart/' + q + '?range=5y&interval=1d';
+      const targetUrl = 'https://' + host + '/v8/finance/chart/' + q + '?range=5y&interval=1d';
+      //  Wrap it in the CORS proxy so public users bypass browser blocks
+      const url = 'https://corsproxy.io/?' + encodeURIComponent(targetUrl);
       try { result = await fetchOnce(url); break; }
       catch(e){
         lastErr = e;
