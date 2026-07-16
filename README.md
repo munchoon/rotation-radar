@@ -79,7 +79,8 @@ Let's build a better market tracking tool together!
 ## Donations
 If you would like to support this project:
 
-Bitcoin: 3EommEfdK72ty7he8wVxm3aQMBRWEnCZ6z 
+- Bitcoin: 3EommEfdK72ty7he8wVxm3aQMBRWEnCZ6z 
+- Buy me a coffee: ['https://www.buymeacoffee.com/munchoon']
 
 ## License
 
