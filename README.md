@@ -68,7 +68,7 @@ This is an independent, from-scratch statistical implementation of the JdK RS-Ra
 
 ## License
 
-No license file is currently included, which by default means all rights are reserved. Add a `LICENSE` file (e.g. MIT) if you'd like others to be free to reuse or modify this.
+This project is open-source and available under the **MIT License**. See the [LICENSE](LICENSE) file in this repository for full details.
 
 ## Disclaimer
 
