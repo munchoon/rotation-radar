@@ -2,6 +2,11 @@
 
 A single-file, browser-based **Relative Rotation Graph (RRG)** for tracking US sector, industry-group, and stock rotation — plotting relative strength against relative momentum versus a benchmark of your choice.
 
+It helps investor to
+- Identify Sectors: Finds which industries are attracting "smart money" right now.
+- Optimize Entries: Times trades by buying assets just as they move from Improving to Leading.
+- Manage Risk: Trims positions in sectors that are dropping from Leading into Weakening
+
 ![Rotation Radar screenshot](rotation-radar-screenshot.png)
 
 *(the rotation map component, shown with the default 11-sector universe vs. SPY — full app also includes universe/benchmark controls, a sortable rankings table, and a replay bar)*
