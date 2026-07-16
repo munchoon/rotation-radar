@@ -1,4 +1,4 @@
-# Rotation Radar
+# Stock Rotation Radar
 
 A single-file, browser-based **Relative Rotation Graph (RRG)** for tracking US sector, industry-group, and stock rotation — plotting relative strength against relative momentum versus a benchmark of your choice.
 
