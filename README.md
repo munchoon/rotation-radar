@@ -39,6 +39,23 @@ Separately, the tool also uses a small persistent-storage API (`window.storage`)
 - **RS-Momentum**: the change in RS-Ratio over roughly a third of the lookback window, also z-scored and centered at 100. Above 100 = the relative trend is accelerating; below 100 = decelerating. Momentum typically turns before RS-Ratio does.
 - **Quadrants**: Leading (both ≥100) → Weakening (Ratio≥100, Momentum<100) → Lagging (both <100) → Improving (Ratio<100, Momentum≥100) → back to Leading.
 
+## How to Actually Use Rotation Relative Graph (RRG) in Practice
+The RRG is an analytical tool, not a buy/sell signal generator. Here is how investors practically incorporate it into their process:
+
+- Identifying Sector Rotation Early
+  
+The most common use is spotting sectors that are moving from Improving to Leading, the early phase of a sector taking market leadership. At this point, the sector is still underperforming the benchmark (X < 100) but its momentum is strong and building (Y > 100 and rising). Investors who act on this signal before the sector crosses into Leading can position ahead of the crowd.
+
+- Avoiding Deteriorating Sectors
+
+Sectors in the Weakening quadrant with long tails pointing toward Lagging are sending a clear message: relative outperformance is eroding. Even if the sector’s absolute price is not falling, it is losing ground to the broader market. For investors who benchmark their returns against the index, holding a Weakening sector with deteriorating tails is a drag.
+
+- Confirming Sector Themes
+
+When a macro or thematic view aligns with an RRG signal, for example, a positive outlook on Banking coinciding with Banking sitting in the Leading quadrant with a tail pointing away from centre, the RRG provides technical confirmation of a fundamental thesis. The two together are more conviction than either alone.
+
+
+Used correctly, the RRG is a filter and a confirmation tool, most powerful when combined with fundamental sector research and broader market context rather than used as a standalone system.
 
 ## Credits
 
