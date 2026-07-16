@@ -66,6 +66,21 @@ Used correctly, the RRG is a filter and a confirmation tool, most powerful when 
 
 This is an independent, from-scratch statistical implementation of the JdK RS-Ratio / RS-Momentum concept popularized by Julius de Kempenaer for Relative Rotation Graphs — not a reproduction of any vendor's exact proprietary smoothing constants (which aren't publicly published). Different platforms will show slightly different numbers for the same symbol; the qualitative picture — who's leading, who's turning — should generally agree. A full formula walkthrough is in the "How this is calculated" panel inside the tool itself.
 
+## 🤝 Contributing & Feedback
+
+Spot a glitch in the data stream? Have an idea to make the sector rotation visual even sharper? 
+
+Contributions, bug reports, and feature requests are highly encouraged! 
+* **Report Errors:** If any error arised, please open an **Issue**.
+* **Suggest Enhancements:** Feel free to fork the repository, make your tweaks, and submit a **Pull Request**. 
+
+Let's build a better market tracking tool together!
+
+## Donations
+If you would like to support this project:
+
+Bitcoin: 3EommEfdK72ty7he8wVxm3aQMBRWEnCZ6z 
+
 ## License
 
 This project is open-source and available under the **MIT License**. See the [LICENSE](LICENSE) file in this repository for full details.
